@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Voice Agent MVP Implementation Plan</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+<style id="clawdi-dark">:root{color-scheme:dark;}body{margin:0;padding:2.5rem 1.25rem;max-width:900px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.55;background:#0b0f14;color:#e6edf3;}a{color:#7aa2f7;}pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}code{background:#161b22;padding:.15em .35em;border-radius:.35em;}pre{background:#0d1117;padding:1rem;border-radius:.6rem;overflow:auto;border:1px solid #30363d;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #30363d;padding:.5rem .6rem;}th{background:#161b22;}hr{border:none;border-top:1px solid #30363d;}img{max-width:100%;border-radius:.5rem;border:1px solid #30363d;}</style></head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Voice Agent MVP Implementation Plan</h1>
+</header>
+<h1 id="voice-agent-mvp-implementation-plan">Voice Agent MVP —
+Implementation Plan</h1>
+<p><strong>Bead:</strong> CL-mks<br />
+<strong>Author:</strong> Chewie (Backend)<br />
+<strong>Status:</strong> DRAFT<br />
+<strong>Last Updated:</strong> 2026-02-27</p>
+<hr />
+<h2 id="executive-summary">Executive Summary</h2>
+<p>Build a <strong>shift scheduling voice agent</strong> that makes
+outbound calls, fills shifts autonomously, and escalates to human
+supervisors when needed. This document is the concrete build plan.</p>
+<p><strong>Stack Decision:</strong> | Component | Choice | Rationale |
+|———–|——–|———–| | Agent Framework | <strong>OpenClaw</strong> | Only
+option with native voice (NanoClaw = text-only) | | Telephony |
+<strong>Twilio</strong> | Mature, Media Streams for real-time audio | |
+STT | <strong>Deepgram nova-3</strong> | Lowest latency (~100-200ms),
+purpose-built for voice agents | | TTS | <strong>ElevenLabs
+eleven_v3</strong> | Best quality, streaming, OpenClaw native
+integration | | LLM | <strong>Claude 3.5 Sonnet</strong> | Fast, good
+for conversation | | Dashboard | <strong>React + WebSocket</strong> |
+Real-time updates | | Database | <strong>PostgreSQL + Redis</strong> |
+Per Yoda’s architecture |</p>
+<p><strong>Timeline:</strong> 3 weeks to MVP demo</p>
+<hr />
+<h2 id="architecture">Architecture</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────────────────────┐
+│                              SUPERVISOR UI                                   │
+│  ┌────────────────────────────────────────────────────────────────────────┐ │
+│  │  React Dashboard                                                        │ │
+│  │  - Active calls grid (status, transcript, alerts)                      │ │
+│  │  - Intervention controls (listen, takeover, instruct)                  │ │
+│  │  - Task queue (pending, in-progress, completed)                        │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │ WebSocket (real-time updates)
+                                     ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           COORDINATION SERVICE                              │
+│  ┌─────────────────────┐   ┌─────────────────────┐   ┌──────────────────┐  │
+│  │   Task Manager      │   │   Call Orchestrator │   │   Event Bus      │  │
+│  │   - Create tasks    │   │   - Spawn agents    │   │   - Redis PubSub │  │
+│  │   - Assign workers  │   │   - Track calls     │   │   - WS broadcast │  │
+│  │   - Handle results  │   │   - Route events    │   │   - Alerts       │  │
+│  └─────────────────────┘   └─────────────────────┘   └──────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │ Sessions / Sub-agents
+                                     ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         OPENCLAW GATEWAY                                     │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  Voice Call Plugin (Twilio)                                           │   │
+│  │  - Outbound calls via Twilio Programmable Voice                      │   │
+│  │  - Media Streams for real-time audio                                 │   │
+│  │  - Bidirectional audio streaming                                      │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  Scheduling Agent (Claude 3.5 Sonnet)                                │   │
+│  │  - SOUL.md: Shift scheduling persona                                 │   │
+│  │  - TOOLS.md: Confirm shift, decline, escalate                       │   │
+│  │  - Memory: Worker preferences, past interactions                     │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │ Twilio Media Streams
+                                     ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           VOICE PIPELINE                                     │
+│  ┌────────────────┐   ┌────────────────┐   ┌────────────────┐              │
+│  │  Deepgram STT  │──▶│  LLM (Claude)  │──▶│  ElevenLabs    │              │
+│  │  (streaming)   │   │  (streaming)   │   │  TTS (stream)  │              │
+│  └────────────────┘   └────────────────┘   └────────────────┘              │
+│         ▲                                           │                       │
+│         │              Audio Pipeline               ▼                       │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │  Twilio Media Streams (mulaw 8kHz bidirectional WebSocket)           │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                     │
+                                     │ PSTN
+                                     ▼
+                              ┌──────────────┐
+                              │   Worker&#39;s   │
+                              │    Phone     │
+                              └──────────────┘</code></pre>
+<hr />
+<h2 id="implementation-phases">Implementation Phases</h2>
+<h3 id="phase-1-core-voice-pipeline-week-1">Phase 1: Core Voice Pipeline
+(Week 1)</h3>
+<p><strong>Goal:</strong> Make a single outbound call, have a
+conversation, log the result.</p>
+<h4 id="day-1-2-openclaw-voice-call-setup">Day 1-2: OpenClaw Voice Call
+Setup</h4>
+<ol type="1">
+<li><p><strong>Configure OpenClaw with Twilio:</strong></p>
+<pre class="json5"><code>// ~/.openclaw/openclaw.json
+{
+  voiceCall: {
+    provider: &quot;twilio&quot;,
+    accountSid: &quot;TWILIO_ACCOUNT_SID&quot;,
+    authToken: &quot;TWILIO_AUTH_TOKEN&quot;,
+    fromNumber: &quot;+1234567890&quot;,
+    tts: {
+      provider: &quot;elevenlabs&quot;,
+      voiceId: &quot;YOUR_VOICE_ID&quot;,
+      modelId: &quot;eleven_v3&quot;
+    },
+    stt: {
+      provider: &quot;deepgram&quot;,
+      model: &quot;nova-3&quot;
+    }
+  }
+}</code></pre></li>
+<li><p><strong>Create the Scheduling Agent:</strong></p>
+<pre><code>~/clawd/agents/scheduler/
+├── SOUL.md         # Persona: professional, friendly scheduler
+├── TOOLS.md        # Available actions
+├── AGENTS.md       # Coordination rules
+└── skills/
+    └── shift-scheduling/
+        ├── SKILL.md
+        └── templates/
+            ├── intro.md
+            ├── offer-shift.md
+            ├── handle-yes.md
+            ├── handle-no.md
+            └── escalate.md</code></pre></li>
+<li><p><strong>Scheduler SOUL.md:</strong></p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Shift Scheduling Agent</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>You are a professional scheduling assistant for <span class="co">[</span><span class="ot">Company</span><span class="co">]</span>.</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## Voice Persona</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Friendly but efficient</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Clear and concise</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Empathetic when workers decline</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Never pushy or argumentative</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Call Flow</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Greet by name: &quot;Hi <span class="co">[</span><span class="ot">Name</span><span class="co">]</span>, this is the scheduling system calling from <span class="co">[</span><span class="ot">Company</span><span class="co">]</span>.&quot;</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>State purpose: &quot;We have an open shift on <span class="co">[</span><span class="ot">Date</span><span class="co">]</span> from <span class="co">[</span><span class="ot">Time</span><span class="co">]</span> to <span class="co">[</span><span class="ot">Time</span><span class="co">]</span>.&quot;</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Ask availability: &quot;Would you be available to work this shift?&quot;</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Handle response:</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>YES → Confirm, thank, end call</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>NO → Thank them, end gracefully</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="ss">   - </span>MAYBE/QUESTION → Answer if simple, escalate if complex</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="fu">## Escalation Triggers</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Questions about pay, overtime, special circumstances</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Emotional responses (frustration, complaints)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Requests to speak to a human</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Anything you&#39;re unsure about</span></code></pre></div></li>
+</ol>
+<h4 id="day-3-4-twilio-media-streams-integration">Day 3-4: Twilio Media
+Streams Integration</h4>
+<p><strong>The critical piece:</strong> Twilio Media Streams sends
+bidirectional audio over WebSocket.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode typescript"><code class="sourceCode typescript"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// voice-pipeline/src/twilio-handler.ts</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="bu">WebSocket</span> <span class="im">from</span> <span class="st">&#39;ws&#39;</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { DeepgramClient } <span class="im">from</span> <span class="st">&#39;@deepgram/sdk&#39;</span><span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { ElevenLabsClient } <span class="im">from</span> <span class="st">&#39;elevenlabs&#39;</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">interface</span> CallSession {</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  callSid<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  workerName<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  shiftDetails<span class="op">:</span> ShiftDetails<span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  transcript<span class="op">:</span> TranscriptEntry[]<span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  status<span class="op">:</span> <span class="st">&#39;ringing&#39;</span> <span class="op">|</span> <span class="st">&#39;connected&#39;</span> <span class="op">|</span> <span class="st">&#39;ended&#39;</span><span class="op">;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">class</span> VoicePipeline {</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> deepgram<span class="op">:</span> DeepgramClient<span class="op">;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> elevenlabs<span class="op">:</span> ElevenLabsClient<span class="op">;</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> sessions<span class="op">:</span> <span class="bu">Map</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> CallSession<span class="op">&gt;</span> <span class="op">=</span> <span class="kw">new</span> <span class="bu">Map</span>()<span class="op">;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="kw">async</span> <span class="fu">handleMediaStream</span>(ws<span class="op">:</span> <span class="bu">WebSocket</span><span class="op">,</span> callSid<span class="op">:</span> <span class="dt">string</span>) {</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> session <span class="op">=</span> <span class="kw">this</span><span class="op">.</span><span class="at">sessions</span><span class="op">.</span><span class="fu">get</span>(callSid)<span class="op">;</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Deepgram streaming STT</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> dgSocket <span class="op">=</span> <span class="cf">await</span> <span class="kw">this</span><span class="op">.</span><span class="at">deepgram</span><span class="op">.</span><span class="at">listen</span><span class="op">.</span><span class="fu">live</span>({</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>      model<span class="op">:</span> <span class="st">&#39;nova-3&#39;</span><span class="op">,</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>      encoding<span class="op">:</span> <span class="st">&#39;mulaw&#39;</span><span class="op">,</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>      sample_rate<span class="op">:</span> <span class="dv">8000</span><span class="op">,</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>      channels<span class="op">:</span> <span class="dv">1</span><span class="op">,</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>      interim_results<span class="op">:</span> <span class="kw">true</span><span class="op">,</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>      utterance_end_ms<span class="op">:</span> <span class="dv">1000</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    dgSocket<span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;Results&#39;</span><span class="op">,</span> <span class="kw">async</span> (data) <span class="kw">=&gt;</span> {</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> transcript <span class="op">=</span> data<span class="op">.</span><span class="at">channel</span><span class="op">.</span><span class="at">alternatives</span>[<span class="dv">0</span>]<span class="op">.</span><span class="at">transcript</span><span class="op">;</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (data<span class="op">.</span><span class="at">is_final</span> <span class="op">&amp;&amp;</span> transcript) {</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>        <span class="co">// User said something → send to LLM</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> response <span class="op">=</span> <span class="cf">await</span> <span class="kw">this</span><span class="op">.</span><span class="fu">getAgentResponse</span>(session<span class="op">,</span> transcript)<span class="op">;</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Stream TTS back to caller</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>        <span class="cf">await</span> <span class="kw">this</span><span class="op">.</span><span class="fu">streamTTS</span>(ws<span class="op">,</span> response)<span class="op">;</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    ws<span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;message&#39;</span><span class="op">,</span> (data) <span class="kw">=&gt;</span> {</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> msg <span class="op">=</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">parse</span>(data<span class="op">.</span><span class="fu">toString</span>())<span class="op">;</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (msg<span class="op">.</span><span class="at">event</span> <span class="op">===</span> <span class="st">&#39;media&#39;</span>) {</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Forward audio to Deepgram</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>        dgSocket<span class="op">.</span><span class="fu">send</span>(<span class="bu">Buffer</span><span class="op">.</span><span class="fu">from</span>(msg<span class="op">.</span><span class="at">media</span><span class="op">.</span><span class="at">payload</span><span class="op">,</span> <span class="st">&#39;base64&#39;</span>))<span class="op">;</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> <span class="kw">async</span> <span class="fu">streamTTS</span>(ws<span class="op">:</span> <span class="bu">WebSocket</span><span class="op">,</span> text<span class="op">:</span> <span class="dt">string</span>) {</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> audioStream <span class="op">=</span> <span class="cf">await</span> <span class="kw">this</span><span class="op">.</span><span class="at">elevenlabs</span><span class="op">.</span><span class="at">textToSpeech</span><span class="op">.</span><span class="fu">stream</span>({</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>      voice_id<span class="op">:</span> <span class="st">&#39;YOUR_VOICE_ID&#39;</span><span class="op">,</span></span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>      text<span class="op">,</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>      model_id<span class="op">:</span> <span class="st">&#39;eleven_v3&#39;</span><span class="op">,</span></span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>      output_format<span class="op">:</span> <span class="st">&#39;ulaw_8000&#39;</span></span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="cf">await</span> (<span class="kw">const</span> chunk <span class="kw">of</span> audioStream) {</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>      ws<span class="op">.</span><span class="fu">send</span>(<span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>        event<span class="op">:</span> <span class="st">&#39;media&#39;</span><span class="op">,</span></span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>        streamSid<span class="op">:</span> <span class="kw">this</span><span class="op">.</span><span class="at">streamSid</span><span class="op">,</span></span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>        media<span class="op">:</span> { payload<span class="op">:</span> chunk<span class="op">.</span><span class="fu">toString</span>(<span class="st">&#39;base64&#39;</span>) }</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>      }))<span class="op">;</span></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h4 id="day-5-end-to-end-test">Day 5: End-to-End Test</h4>
+<ul>
+<li>Initiate call via OpenClaw CLI or API</li>
+<li>Complete a full conversation</li>
+<li>Verify transcript logging</li>
+<li>Test escalation trigger</li>
+</ul>
+<hr />
+<h3 id="phase-2-coordination-service-week-2">Phase 2: Coordination
+Service (Week 2)</h3>
+<p><strong>Goal:</strong> Manage multiple calls, queue tasks, handle
+results.</p>
+<h4 id="task-manager-service">Task Manager Service</h4>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode typescript"><code class="sourceCode typescript"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// coordination/src/task-manager.ts</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">interface</span> Task {</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  id<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  type<span class="op">:</span> <span class="st">&#39;fill_shift&#39;</span><span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  shift<span class="op">:</span> {</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    date<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    startTime<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    endTime<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    role<span class="op">:</span> <span class="dt">string</span><span class="op">;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  candidates<span class="op">:</span> <span class="bu">Worker</span>[]<span class="op">;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  currentCandidate<span class="op">:</span> <span class="dt">number</span><span class="op">;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  status<span class="op">:</span> <span class="st">&#39;pending&#39;</span> <span class="op">|</span> <span class="st">&#39;calling&#39;</span> <span class="op">|</span> <span class="st">&#39;filled&#39;</span> <span class="op">|</span> <span class="st">&#39;escalated&#39;</span> <span class="op">|</span> <span class="st">&#39;failed&#39;</span><span class="op">;</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  calls<span class="op">:</span> CallRecord[]<span class="op">;</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">class</span> TaskManager {</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> tasks<span class="op">:</span> <span class="bu">Map</span><span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> Task<span class="op">&gt;</span> <span class="op">=</span> <span class="kw">new</span> <span class="bu">Map</span>()<span class="op">;</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> eventBus<span class="op">:</span> EventBus<span class="op">;</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="kw">async</span> <span class="fu">createTask</span>(shift<span class="op">:</span> Shift<span class="op">,</span> candidates<span class="op">:</span> <span class="bu">Worker</span>[])<span class="op">:</span> <span class="bu">Promise</span><span class="op">&lt;</span>Task<span class="op">&gt;</span> {</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> task<span class="op">:</span> Task <span class="op">=</span> {</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>      id<span class="op">:</span> <span class="fu">generateId</span>()<span class="op">,</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>      type<span class="op">:</span> <span class="st">&#39;fill_shift&#39;</span><span class="op">,</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>      shift<span class="op">,</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>      candidates<span class="op">,</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>      currentCandidate<span class="op">:</span> <span class="dv">0</span><span class="op">,</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>      status<span class="op">:</span> <span class="st">&#39;pending&#39;</span><span class="op">,</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>      calls<span class="op">:</span> []</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    }<span class="op">;</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">tasks</span><span class="op">.</span><span class="fu">set</span>(task<span class="op">.</span><span class="at">id</span><span class="op">,</span> task)<span class="op">;</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> <span class="kw">this</span><span class="op">.</span><span class="fu">startCalling</span>(task)<span class="op">;</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> task<span class="op">;</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> <span class="kw">async</span> <span class="fu">startCalling</span>(task<span class="op">:</span> Task) {</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (task<span class="op">.</span><span class="at">currentCandidate</span> <span class="op">&lt;</span> task<span class="op">.</span><span class="at">candidates</span><span class="op">.</span><span class="at">length</span>) {</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> worker <span class="op">=</span> task<span class="op">.</span><span class="at">candidates</span>[task<span class="op">.</span><span class="at">currentCandidate</span>]<span class="op">;</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>      task<span class="op">.</span><span class="at">status</span> <span class="op">=</span> <span class="st">&#39;calling&#39;</span><span class="op">;</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> result <span class="op">=</span> <span class="cf">await</span> <span class="kw">this</span><span class="op">.</span><span class="fu">makeCall</span>(worker<span class="op">,</span> task<span class="op">.</span><span class="at">shift</span>)<span class="op">;</span></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>      task<span class="op">.</span><span class="at">calls</span><span class="op">.</span><span class="fu">push</span>(result)<span class="op">;</span></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (result<span class="op">.</span><span class="at">outcome</span> <span class="op">===</span> <span class="st">&#39;accepted&#39;</span>) {</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>        task<span class="op">.</span><span class="at">status</span> <span class="op">=</span> <span class="st">&#39;filled&#39;</span><span class="op">;</span></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>        <span class="kw">this</span><span class="op">.</span><span class="at">eventBus</span><span class="op">.</span><span class="fu">emit</span>(<span class="st">&#39;task:filled&#39;</span><span class="op">,</span> task)<span class="op">;</span></span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (result<span class="op">.</span><span class="at">outcome</span> <span class="op">===</span> <span class="st">&#39;escalated&#39;</span>) {</span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>        task<span class="op">.</span><span class="at">status</span> <span class="op">=</span> <span class="st">&#39;escalated&#39;</span><span class="op">;</span></span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>        <span class="kw">this</span><span class="op">.</span><span class="at">eventBus</span><span class="op">.</span><span class="fu">emit</span>(<span class="st">&#39;task:escalated&#39;</span><span class="op">,</span> task)<span class="op">;</span></span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span> <span class="co">// Wait for human</span></span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>      </span>
+<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a>      task<span class="op">.</span><span class="at">currentCandidate</span><span class="op">++;</span></span>
+<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb6-60"><a href="#cb6-60" aria-hidden="true" tabindex="-1"></a>    task<span class="op">.</span><span class="at">status</span> <span class="op">=</span> <span class="st">&#39;failed&#39;</span><span class="op">;</span></span>
+<span id="cb6-61"><a href="#cb6-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">eventBus</span><span class="op">.</span><span class="fu">emit</span>(<span class="st">&#39;task:failed&#39;</span><span class="op">,</span> task)<span class="op">;</span></span>
+<span id="cb6-62"><a href="#cb6-62" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-63"><a href="#cb6-63" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h4 id="event-bus-redis-pubsub">Event Bus (Redis PubSub)</h4>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode typescript"><code class="sourceCode typescript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// coordination/src/event-bus.ts</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> Redis <span class="im">from</span> <span class="st">&#39;ioredis&#39;</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">export</span> <span class="kw">class</span> EventBus {</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> pub<span class="op">:</span> Redis<span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">private</span> sub<span class="op">:</span> Redis<span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">emit</span>(event<span class="op">:</span> <span class="dt">string</span><span class="op">,</span> data<span class="op">:</span> <span class="dt">any</span>) {</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">pub</span><span class="op">.</span><span class="fu">publish</span>(<span class="st">&#39;voice-agent:events&#39;</span><span class="op">,</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">stringify</span>({ <span class="bu">event</span><span class="op">,</span> data }))<span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subscribe</span>(handler<span class="op">:</span> (event<span class="op">:</span> <span class="dt">string</span><span class="op">,</span> data<span class="op">:</span> <span class="dt">any</span>) <span class="kw">=&gt;</span> <span class="dt">void</span>) {</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">sub</span><span class="op">.</span><span class="fu">subscribe</span>(<span class="st">&#39;voice-agent:events&#39;</span>)<span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">this</span><span class="op">.</span><span class="at">sub</span><span class="op">.</span><span class="fu">on</span>(<span class="st">&#39;message&#39;</span><span class="op">,</span> (_<span class="op">,</span> message) <span class="kw">=&gt;</span> {</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> { <span class="bu">event</span><span class="op">,</span> data } <span class="op">=</span> <span class="bu">JSON</span><span class="op">.</span><span class="fu">parse</span>(message)<span class="op">;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">handler</span>(<span class="bu">event</span><span class="op">,</span> data)<span class="op">;</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<hr />
+<h3 id="phase-3-supervisor-dashboard-week-3">Phase 3: Supervisor
+Dashboard (Week 3)</h3>
+<p><strong>Goal:</strong> Real-time visibility and intervention
+capabilities.</p>
+<h4 id="dashboard-components">Dashboard Components</h4>
+<pre><code>dashboard/
+├── src/
+│   ├── components/
+│   │   ├── ActiveCallsGrid.tsx      # All current calls
+│   │   ├── CallCard.tsx             # Single call status + transcript
+│   │   ├── TranscriptViewer.tsx     # Real-time scrolling transcript
+│   │   ├── InterventionPanel.tsx    # Listen, takeover, instruct
+│   │   └── TaskQueue.tsx            # Pending/completed tasks
+│   ├── hooks/
+│   │   └── useWebSocket.ts          # Real-time updates
+│   └── App.tsx</code></pre>
+<h4 id="real-time-websocket-protocol">Real-time WebSocket Protocol</h4>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode typescript"><code class="sourceCode typescript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Dashboard receives:</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;call:started&#39;</span><span class="op">,</span> callSid<span class="op">,</span> worker<span class="op">,</span> task }</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;call:transcript&#39;</span><span class="op">,</span> callSid<span class="op">,</span> speaker<span class="op">:</span> <span class="st">&#39;agent&#39;</span><span class="op">|</span><span class="st">&#39;worker&#39;</span><span class="op">,</span> text }</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;call:escalated&#39;</span><span class="op">,</span> callSid<span class="op">,</span> reason }</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;call:ended&#39;</span><span class="op">,</span> callSid<span class="op">,</span> outcome }</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;task:filled&#39;</span><span class="op">,</span> taskId<span class="op">,</span> worker }</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Dashboard sends:</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;intervention:listen&#39;</span><span class="op">,</span> callSid }      <span class="co">// Start listening</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;intervention:takeover&#39;</span><span class="op">,</span> callSid }    <span class="co">// Human takes call</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>{ type<span class="op">:</span> <span class="st">&#39;intervention:instruct&#39;</span><span class="op">,</span> callSid<span class="op">,</span> instruction }  <span class="co">// Send instruction to agent</span></span></code></pre></div>
+<h4 id="key-ui-patterns-per-lunas-design">Key UI Patterns (Per Luna’s
+Design)</h4>
+<ol type="1">
+<li><strong>Exception-Based Attention:</strong> Calm grid, red alerts
+only for escalations</li>
+<li><strong>5-Level Escalation:</strong> Info → Heads-up → Action
+Suggested → Action Required → Critical</li>
+<li><strong>Click to Expand:</strong> Summary view, drill into call for
+transcript</li>
+</ol>
+<hr />
+<h2 id="api-endpoints">API Endpoints</h2>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Task Management</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="at">POST   /api/tasks</span><span class="co">                # Create shift-filling task</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="at">GET    /api/tasks</span><span class="co">                # List all tasks</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="at">GET    /api/tasks/:id</span><span class="co">            # Get task details</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="at">DELETE /api/tasks/:id</span><span class="co">            # Cancel task</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Call Control</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="at">GET    /api/calls</span><span class="co">                # List active calls</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="at">GET    /api/calls/:callSid</span><span class="co">       # Get call details + transcript</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="at">POST   /api/calls/:callSid/listen</span><span class="co">      # Start listening</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="at">POST   /api/calls/:callSid/takeover</span><span class="co">    # Human takeover</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="at">POST   /api/calls/:callSid/instruct</span><span class="co">    # Send instruction</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="at">POST   /api/calls/:callSid/hangup</span><span class="co">      # End call</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Webhook (Twilio)</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="at">POST   /webhooks/twilio/voice</span><span class="co">    # Call status updates</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="at">POST   /webhooks/twilio/media</span><span class="co">    # Media stream WebSocket upgrade</span></span></code></pre></div>
+<hr />
+<h2 id="file-structure">File Structure</h2>
+<pre><code>voice-agent-mvp/
+├── agents/
+│   └── scheduler/
+│       ├── SOUL.md
+│       ├── TOOLS.md
+│       └── skills/shift-scheduling/
+├── services/
+│   ├── voice-pipeline/          # Twilio + STT + TTS
+│   │   ├── src/
+│   │   │   ├── index.ts
+│   │   │   ├── twilio-handler.ts
+│   │   │   ├── deepgram-stt.ts
+│   │   │   └── elevenlabs-tts.ts
+│   │   └── package.json
+│   ├── coordination/            # Task manager + event bus
+│   │   ├── src/
+│   │   │   ├── index.ts
+│   │   │   ├── task-manager.ts
+│   │   │   ├── event-bus.ts
+│   │   │   └── call-orchestrator.ts
+│   │   └── package.json
+│   └── dashboard-api/           # WebSocket + REST API
+│       ├── src/
+│       │   ├── index.ts
+│       │   └── routes/
+│       └── package.json
+├── dashboard/                   # React frontend
+│   ├── src/
+│   └── package.json
+├── docker-compose.yml
+└── README.md</code></pre>
+<hr />
+<h2 id="environment-variables">Environment Variables</h2>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Twilio</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="va">TWILIO_ACCOUNT_SID</span><span class="op">=</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="va">TWILIO_AUTH_TOKEN</span><span class="op">=</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="va">TWILIO_PHONE_NUMBER</span><span class="op">=</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Deepgram</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="va">DEEPGRAM_API_KEY</span><span class="op">=</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># ElevenLabs</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="va">ELEVENLABS_API_KEY</span><span class="op">=</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="va">ELEVENLABS_VOICE_ID</span><span class="op">=</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Anthropic</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="va">ANTHROPIC_API_KEY</span><span class="op">=</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Database</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="va">DATABASE_URL</span><span class="op">=</span>postgres://...</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="va">REDIS_URL</span><span class="op">=</span>redis://...</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Server</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="va">PORT</span><span class="op">=</span>3000</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="va">WS_PORT</span><span class="op">=</span>3001</span></code></pre></div>
+<hr />
+<h2 id="cost-estimate-per-call">Cost Estimate (Per Call)</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Cost</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Twilio Voice</td>
+<td>$0.014/min</td>
+<td>Outbound US local</td>
+</tr>
+<tr>
+<td>Twilio Media Streams</td>
+<td>$0.0007/min</td>
+<td></td>
+</tr>
+<tr>
+<td>Deepgram nova-3</td>
+<td>$0.0043/min</td>
+<td></td>
+</tr>
+<tr>
+<td>ElevenLabs</td>
+<td>~$0.003/min</td>
+<td>Varies by usage tier</td>
+</tr>
+<tr>
+<td>Claude Sonnet</td>
+<td>~$0.002/min</td>
+<td>Estimated token usage</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>~$0.024/min</strong></td>
+<td><strong>$1.44/hour</strong></td>
+</tr>
+</tbody>
+</table>
+<p>For MVP demo (10 calls × 3 min avg): <strong>~$0.72</strong></p>
+<hr />
+<h2 id="week-by-week-deliverables">Week-by-Week Deliverables</h2>
+<h3 id="week-1">Week 1</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />OpenClaw configured with Twilio
+Voice Call plugin</label></li>
+<li><label><input type="checkbox" />Scheduler agent with
+SOUL.md</label></li>
+<li><label><input type="checkbox" />Single end-to-end call
+working</label></li>
+<li><label><input type="checkbox" />Transcript logging to
+database</label></li>
+</ul>
+<h3 id="week-2">Week 2</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />Task Manager service</label></li>
+<li><label><input type="checkbox" />Multi-call
+orchestration</label></li>
+<li><label><input type="checkbox" />Event bus (Redis
+PubSub)</label></li>
+<li><label><input type="checkbox" />Call queue with retry
+logic</label></li>
+</ul>
+<h3 id="week-3">Week 3</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" />Supervisor dashboard
+(React)</label></li>
+<li><label><input type="checkbox" />Real-time transcript
+updates</label></li>
+<li><label><input type="checkbox" />Intervention controls (listen,
+takeover, instruct)</label></li>
+<li><label><input type="checkbox" />Demo scenario polished</label></li>
+</ul>
+<hr />
+<h2 id="demo-script">Demo Script</h2>
+<p><strong>Scenario:</strong> Fill Wednesday morning shift</p>
+<ol type="1">
+<li>Supervisor opens dashboard, sees 1 open shift</li>
+<li>Clicks “Auto-fill” → Task created</li>
+<li>Agent calls Worker #1 (Bob)
+<ul>
+<li>“Hi Bob, this is the scheduling system…”</li>
+<li>Bob: “Sorry, I can’t make Wednesday”</li>
+<li>Agent: “No problem, thanks for letting me know. Goodbye!”</li>
+</ul></li>
+<li>Agent calls Worker #2 (Sarah)
+<ul>
+<li>Sarah: “What’s the pay rate for that shift?”</li>
+<li>Agent: [Escalates] “Let me have someone call you back about
+that.”</li>
+<li>Dashboard shows <strong>ESCALATED</strong> alert</li>
+</ul></li>
+<li>Supervisor clicks “Take Over”
+<ul>
+<li>Human continues call with Sarah</li>
+</ul></li>
+<li>Agent calls Worker #3 (Mike)
+<ul>
+<li>Mike: “Yeah, I can do that.”</li>
+<li>Agent: “Great! I’ve confirmed you for Wednesday 6am-2pm. See you
+then!”</li>
+</ul></li>
+<li>Dashboard shows shift <strong>FILLED</strong> by Mike</li>
+</ol>
+<hr />
+<h2 id="questions-to-resolve">Questions to Resolve</h2>
+<ol type="1">
+<li><strong>OpenClaw Voice Call plugin status:</strong> Is it
+production-ready or experimental?</li>
+<li><strong>Media Streams latency:</strong> Need to test real-world
+RTT</li>
+<li><strong>Agent interruption:</strong> How to handle when worker talks
+over agent?</li>
+<li><strong>Pi integration:</strong> Can we use Pi for the agent harness
+instead of native OpenClaw?</li>
+</ol>
+<hr />
+<h2 id="next-steps">Next Steps</h2>
+<ol type="1">
+<li>Set up Twilio account and buy phone number</li>
+<li>Configure OpenClaw with Voice Call plugin</li>
+<li>Create scheduler agent skeleton</li>
+<li>Build minimal voice pipeline test</li>
+<li>Iterate based on real call testing</li>
+</ol>
+</body>
+</html>
