@@ -1,6 +1,6 @@
 # ADR-001: Voice Pipeline Architecture
 
-**Status:** Proposed  
+**Status:** Accepted (Updated per Research Synthesis)  
 **Date:** 2026-02-27  
 **Author:** Jarvis (Architect)  
 **Deciders:** Kushal, Chewie  
@@ -61,23 +61,27 @@ The Voice Agent Platform requires a real-time voice pipeline with:
 
 ## Decision
 
-### MVP Stack (Phase 1)
+### MVP Stack (Phase 1) — UPDATED PER SYNTHESIS
 
 ```
 ┌─────────────┐    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐
-│  Silero VAD │───▶│faster-whisper│───▶│ Llama 3.1 8B│───▶│    Piper    │
+│  Silero VAD │───▶│ Sherpa-ONNX │───▶│Llama 3.2 3B │───▶│ Piper1-GPL  │
 │    (MIT)    │    │    (MIT)    │    │ via vLLM    │    │    (MIT)    │
 └─────────────┘    └─────────────┘    └─────────────┘    └─────────────┘
-     <50ms            300-500ms          50-150ms           50-100ms
+     <20ms            100-200ms          200-500ms          100-200ms
                                                     
-                 Total: 450-800ms end-to-end
+                 Total: <1200ms end-to-end
 ```
 
+**⚠️ CRITICAL UPDATES:**
+- **Piper (rhasspy/piper) is ARCHIVED (Oct 2025)** — Use OHF-Voice/piper1-gpl instead
+- **Coqui TTS is ABANDONED (Aug 2024)** — Do not use
+
 **Rationale:**
-1. **faster-whisper** — Best accuracy/speed ratio, true streaming, MIT license
-2. **Silero VAD** — Industry-standard VAD, tiny footprint, enables true streaming
-3. **Llama 3.1 8B via vLLM** — Single GPU, fast TTFT, good for task-focused agents
-4. **Piper** — CPU-only (reduces GPU cost), excellent latency, MIT license
+1. **Sherpa-ONNX** — 10.5k ⭐, MIT, runs on CPU/Pi, streaming, 12 languages
+2. **Silero VAD** — Industry-standard VAD, <20ms, enables true streaming
+3. **Llama 3.2 3B via vLLM** — Smaller, faster TTFT (<500ms), fits on A10G
+4. **OHF-Voice/piper1-gpl** — Active fork of archived Piper, MIT license
 
 ### Production Stack (Phase 2)
 

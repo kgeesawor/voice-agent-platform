@@ -1,6 +1,6 @@
 # ADR-003: Agent Architecture (OpenClaw Integration)
 
-**Status:** Proposed  
+**Status:** Accepted (Updated per Research Synthesis)  
 **Date:** 2026-02-27  
 **Author:** Jarvis (Architect)  
 **Deciders:** Kushal, Chewie  

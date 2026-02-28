@@ -7,10 +7,10 @@
 
 | ID | Title | Status | Date |
 |----|-------|--------|------|
-| [ADR-001](./ADR-001-voice-pipeline.md) | Voice Pipeline Architecture | Proposed | 2026-02-27 |
-| [ADR-002](./ADR-002-telephony-infrastructure.md) | Telephony Infrastructure | Proposed | 2026-02-27 |
-| [ADR-003](./ADR-003-agent-architecture.md) | Agent Architecture (OpenClaw) | Proposed | 2026-02-27 |
-| ADR-004 | Real-time Infrastructure | Pending | - |
+| [ADR-001](./ADR-001-voice-pipeline.md) | Voice Pipeline Architecture | **Accepted** | 2026-02-27 |
+| [ADR-002](./ADR-002-telephony-infrastructure.md) | Telephony Infrastructure | **Accepted** | 2026-02-27 |
+| [ADR-003](./ADR-003-agent-architecture.md) | Agent Architecture (OpenClaw) | **Accepted** | 2026-02-27 |
+| [ADR-004](./ADR-004-realtime-infrastructure.md) | Real-time Infrastructure | **Accepted** | 2026-02-27 |
 
 ## Key Decisions Summary
 
@@ -31,16 +31,16 @@
 - **Pattern:** Streaming responses with sentence-boundary chunking
 - **Supervision:** Real-time events + intervention capabilities
 
-## Pending Decisions
+## Additional Architecture Docs
 
-- **ADR-004:** Redis Streams vs alternatives for real-time events
-- Component diagrams (C4 model)
-- Interface definitions between layers
-- Security review (PII handling, recording consent)
+- **[c4-diagrams.md](../c4-diagrams.md)** — C4 diagrams (system context, containers, components)
+- **[interface-contracts.md](../interface-contracts.md)** — TypeScript interfaces for all component boundaries
+- **[STACK-DECISIONS.md](../STACK-DECISIONS.md)** — Final technology stack decisions
+
+## Pending
+
+- Security review (PII handling, recording consent) — assign to Tron
 
 ## Review Status
 
-All ADRs are in **Proposed** status awaiting review by:
-- Kushal (final approval)
-- Chewie (backend feasibility)
-- Tron (security review)
+All ADRs **ACCEPTED** on 2026-02-27. CL-mks.1 (implementation) unblocked.
